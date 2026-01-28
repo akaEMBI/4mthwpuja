@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy 4th Month ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #d63031;
+            --text-color: #2d3436;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffecd2;
+        }
+
+        /* --- BACKGROUND CANVAS --- */
+        #romanceCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            background: linear-gradient(to bottom, #fad0c4 0%, #ffd1ff 100%);
+        }
+
+        /* --- LANDING SCREEN --- */
+        .landing {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 50;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .landing.hide { transform: translateY(-100%); }
+
+        .btn-open {
+            background: var(--primary); color: white; border: none;
+            padding: 15px 50px; border-radius: 50px;
+            font-size: 1.1rem; font-weight: bold;
+            box-shadow: 0 5px 20px rgba(214, 48, 49, 0.3);
+            cursor: pointer; animation: pulse 2s infinite;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main-container {
+            position: relative; z-index: 10;
+            width: 100%; height: 100%; max-width: 420px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 20px;
+            opacity: 0; transition: opacity 1s ease 0.5s;
+        }
+        .main-container.show { opacity: 1; }
+
+        /* --- FOTO SLIDESHOW (UPGRADE) --- */
+        .polaroid-frame {
+            background: white;
+            padding: 8px 8px 25px 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            width: 220px;
+            flex-shrink: 0;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden; /* Penting untuk zoom effect */
+        }
+
+        .photo-wrapper {
+            width: 100%; height: 180px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        /* Logic Slideshow */
+        .photo-slide {
+            width: 100%; height: 100%;
+            position: absolute; top: 0; left: 0;
+            background-size: cover; background-position: center;
+            opacity: 0; transform: scale(1);
+            transition: opacity 1s ease, transform 10s linear; /* Ken Burns Effect */
+        }
+
+        .photo-slide.active {
+            opacity: 1;
+            transform: scale(1.15); /* Zoom in pelan-pelan */
+        }
+
+        /* --- AREA PESAN (UPGRADE FONT) --- */
+        .message-area {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            flex-grow: 1; max-height: 45vh;
+            overflow-y: auto;
+            display: flex; flex-direction: column;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif; /* Font Judul Mewah */
+            font-size: 1.5rem; color: var(--primary);
+            margin-bottom: 10px; text-align: center;
+        }
+
+        #typing-text {
+            font-family: 'Dancing Script', cursive; /* Font Tulisan Tangan */
+            font-size: 1.3rem; /* Sedikit lebih besar agar terbaca */
+            line-height: 1.5;
+            color: #444;
+            white-space: pre-wrap;
+        }
+
+        /* --- TOMBOL WHATSAPP (UPGRADE) --- */
+        .btn-reply {
+            margin-top: 15px;
+            align-self: center;
+            background: #25D366; /* WA Color */
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex; align-items: center; gap: 8px;
+            opacity: 0; transform: translateY(10px);
+            transition: all 0.5s ease;
+            pointer-events: none; /* Mati sebelum muncul */
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-reply.show-btn {
+            opacity: 1; transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Scrollbar */
+        .message-area::-webkit-scrollbar { width: 4px; }
+        .message-area::-webkit-scrollbar-thumb { background: #ffb8b8; border-radius: 10px; }
+        .cursor-block { display: inline-block; width: 2px; height: 1.2rem; background-color: #555; animation: blink 1s infinite; margin-left: 2px; vertical-align: middle; }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="romanceCanvas"></canvas>
+    <audio id="bgMusic" loop>
+        <source src="monolog.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="landing" id="landing">
+        <div style="font-size: 3.5rem; margin-bottom: 15px;">🎁</div>
+        <div style="margin-bottom: 20px; color: #666; font-weight: 500;">For my favorite person</div>
+        <button class="btn-open" onclick="startSurprise()">Buka Pesan</button>
+    </div>
+
+    <div class="main-container" id="main">
+        <div class="polaroid-frame">
+            <div class="photo-wrapper" id="photoSlideshow">
+                <div class="photo-slide" style="background-image: url('1.jpg');"></div>
+                <div class="photo-slide" style="background-image: url('2.jpg');"></div>
+                <div class="photo-slide" style="background-image: url('3.jpg');"></div>
+                <div class="photo-slide" style="background-image: url('4.jpg');"></div>
+                <div class="photo-slide" style="background-image: url('5.jpg');"></div>
+                <div class="photo-slide" style="background-image: url('6.jpg');"></div>
+            </div>
+            <div style="text-align: center; font-family: 'Playfair Display', serif; font-size: 0.8rem; color: #aaa; margin-top: 10px;">
+                Our 4 Months Journey
+            </div>
+        </div>
+
+        <div class="message-area">
+            <h1>Dear Pujaa❤️,</h1>
+            <div id="typing-text"><span class="cursor-block"></span></div>
+            
+            <a href="https://wa.me/6281936062467?text=I%20love%20you%20too!%20%E2%9D%A4%EF%B8%8F" class="btn-reply" id="waButton">
+                <span>💬</span> Kirim Peluk
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. CONFIGURATION ---
+        // Masukkan kata-katamu disini. Gunakan \n untuk baris baru.
+        const message = "Hai Sayang..\n\nGak kerasa ya, udah 120 hari kita lewatin bareng. Rasanya baru kemarin aku deg-degan pas pertama maekin kamu.\nMakasih ya udah jadi rumah yang nyaman, udah sabar ngadepin aku, dan selalu ada. Maaf kalau aku masih banyak kurangnya.\nLagu ini buat kamu sayang.\nSorry aku lebay nganngon bahasa indonesia sayang hehe.\n\nI love you to the moon and back! ❤️";
+
+        // --- 2. CANVAS BACKGROUND ---
+        const canvas = document.getElementById('romanceCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        class Heart {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * height; // Start random height
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = height + 50;
+                this.velY = Math.random() * 1 + 0.5;
+                this.size = Math.random() * 12 + 4;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.color = `rgba(220, 50, 50, ${this.opacity})`;
+            }
+            update() {
+                this.y -= this.velY;
+                if (this.y < -50) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = this.color; ctx.beginPath();
+                let s = this.size; let x = this.x; let y = this.y;
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x, y-s/2, x-s, y-s/2, x-s, y);
+                ctx.bezierCurveTo(x-s, y+s/2, x, y+s, x, y+s*1.2);
+                ctx.bezierCurveTo(x, y+s, x+s, y+s/2, x+s, y);
+                ctx.bezierCurveTo(x+s, y-s/2, x, y-s/2, x, y);
+                ctx.fill();
+            }
+        }
+        for(let i=0; i<30; i++) particles.push(new Heart());
+        function animate() {
+            ctx.clearRect(0,0,width,height);
+            // Gradient halus
+            let grd = ctx.createLinearGradient(0, 0, 0, height);
+            grd.addColorStop(0, "#fff0f0"); grd.addColorStop(1, "#ffe0e0");
+            ctx.fillStyle = grd; ctx.fillRect(0,0,width,height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- 3. SLIDESHOW SYSTEM ---
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.photo-slide');
+        
+        function startSlideshow() {
+            // Set foto pertama langsung aktif
+            slides[0].classList.add('active');
+            
+            // Ganti foto setiap 4 detik
+            setInterval(() => {
+                slides[slideIndex].classList.remove('active');
+                slideIndex = (slideIndex + 1) % slides.length;
+                slides[slideIndex].classList.add('active');
+            }, 5000);
+        }
+
+        // --- 4. TYPING ENGINE ---
+        const textElement = document.getElementById("typing-text");
+        const waButton = document.getElementById("waButton");
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < message.length) {
+                let currentText = textElement.innerHTML.replace('<span class="cursor-block"></span>', '');
+                textElement.innerHTML = currentText + message.charAt(charIndex) + '<span class="cursor-block"></span>';
+                charIndex++;
+                
+                // Auto scroll logic
+                const msgArea = document.querySelector('.message-area');
+                if(msgArea.scrollHeight > msgArea.clientHeight) {
+                     msgArea.scrollTop = msgArea.scrollHeight;
+                }
+
+                // Random typing speed biar lebih manusiawi
+                let speed = Math.random() * 50 + 50; 
+                if(message.charAt(charIndex) === '\n') speed += 300; // Jeda lama di enter
+
+                setTimeout(typeWriter, speed);
+            } else {
+                // Selesai ngetik -> Munculkan tombol WA
+                textElement.querySelector('.cursor-block').style.display = 'none';
+                setTimeout(() => {
+                    waButton.classList.add('show-btn');
+                }, 500);
+            }
+        }
+
+        // --- 5. INITIALIZATION ---
+        function startSurprise() {
+            const bgMusic = document.getElementById("bgMusic");
+            bgMusic.volume = 0.5;
+            bgMusic.play().catch(e => console.log("Audio play failed", e));
+            
+            document.getElementById("landing").classList.add("hide");
+            document.getElementById("main").classList.add("show");
+
+            // Mulai Slideshow & Ngetik
+            startSlideshow();
+            setTimeout(typeWriter, 1500);
+        }
+    </script>
+</body>
+</html>
